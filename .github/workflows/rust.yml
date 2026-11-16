@@ -65,6 +65,7 @@ jobs:
       - name: Rust Build Latest Version
         id: buildV
         run: |
+          ve="${{ inputs.v }}"
           if [[ "${{ inputs.v }}" == "" ]]
           then
             d=$(docker run --rm ghcr.io/${{ github.repository_owner }}/rust_musl_build:latest rustc --version || echo "rustc null")
@@ -80,23 +81,29 @@ jobs:
             echo "ve=$d" >> $GITHUB_OUTPUT
             if [[ "$d" =~ "${{ steps.v.outputs.ve }}"  ]]; then
               echo "已是最新版本 $ve"
+              ve=""
               echo "u=false" >> $GITHUB_OUTPUT
             else 
               echo "最新版本 ${{ steps.v.outputs.ve }}"
+              ve="${{ steps.v.outputs.ve }}"
               echo "ve=${{ steps.v.outputs.ve }}" >> $GITHUB_OUTPUT
-              # 判断镜像是否存在
-              code=$(curl -s "https://registry.hub.docker.com/v2/repositories/blackdex/rust-musl/tags/x86_64-musl-stable-${{ steps.v.outputs.ve }}"  -w "%{http_code}" -o /dev/null)
-              if [[ "$code" == "200" ]]; then
-                echo "u=true" >> $GITHUB_OUTPUT
-              else
-                echo "尚未更新"
-                echo "u=false" >> $GITHUB_OUTPUT
-              fi
             fi
           else
               echo "手动版本 ${{ inputs.v }}"
               echo "ve=${{ inputs.v }}" >> $GITHUB_OUTPUT
               echo "u=true" >> $GITHUB_OUTPUT
+          fi
+          if [[ "$ve" == "" ]]; then
+            echo "不更新"
+          else
+            # 判断镜像是否存在
+            code=$(curl -s "https://registry.hub.docker.com/v2/repositories/blackdex/rust-musl/tags/x86_64-musl-stable-$ve"  -w "%{http_code}" -o /dev/null)
+            if [[ "$code" == "200" ]]; then
+              echo "u=true" >> $GITHUB_OUTPUT
+            else
+              echo "尚未更新 $"
+              echo "u=false" >> $GITHUB_OUTPUT
+            fi
           fi
   arch: 
     runs-on: ubuntu-24.04
@@ -108,7 +115,7 @@ jobs:
       u: ${{ steps.check.outputs.u }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: arch
         id: arch
         run: |
@@ -152,22 +159,22 @@ jobs:
         platform: ${{ fromJSON( needs.arch.outputs.dev_arch ) }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Checkout Runtime
         run: |
           git clone https://gist.github.com/inkroom/501548078a930c6f3bd98ea257409648 runtime
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
       - name: Log in to the Container registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Log in to the Docker Hub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKER_HUB_USERNAME }}
           password: ${{ secrets.DOCKER_HUB_PASSWORD }}
@@ -178,7 +185,7 @@ jobs:
           echo "arch=${arch//\//-}" >> $GITHUB_OUTPUT
       - name: Extract metadata (tags, labels) for Docker
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: |
             ${{ secrets.DOCKER_HUB_USERNAME }}/rust
@@ -189,7 +196,7 @@ jobs:
             org.opencontainers.image.title=rust-${{ needs.version.outputs.ve }}
       - name: Build Docker image
         id: build
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: runtime
           file: runtime/Dockerfile.rust
@@ -225,10 +232,10 @@ jobs:
           path: /tmp/digests
           merge-multiple: true
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
       - name: Docker meta
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: |
             ${{ secrets.DOCKER_HUB_USERNAME }}/rust
@@ -239,13 +246,13 @@ jobs:
             org.opencontainers.image.description=rust开发环境-${{ needs.version.outputs.ve }}
             org.opencontainers.image.title=rust-${{ needs.version.outputs.ve }}
       - name: Log in to the Container registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Login to Docker Hub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKER_HUB_USERNAME }}
           password: ${{ secrets.DOCKER_HUB_PASSWORD }}
@@ -274,19 +281,19 @@ jobs:
     if: needs.version.outputs.buildVu == 'true'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
       - name: Log in to the Container registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Log in to the Docker Hub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKER_HUB_USERNAME }}
           password: ${{ secrets.DOCKER_HUB_PASSWORD }}
@@ -304,7 +311,7 @@ jobs:
             org.opencontainers.image.title=rust-${{ needs.version.outputs.buildVe }}
       - name: Build Docker image
         id: build
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: rust
           file: rust/Dockerfile.musl
@@ -336,7 +343,7 @@ jobs:
     needs: [version, arch, musl]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Download digests
         uses: actions/download-artifact@v4
         with:
@@ -344,9 +351,9 @@ jobs:
           path: /tmp/digests
           merge-multiple: true
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
       - name: Log in to the Container registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
@@ -370,7 +377,7 @@ jobs:
           $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") $(printf 'ghcr.io/${{ github.repository_owner }}/rust_musl_build@sha256:%s ' *)
 
       - name: Test musl Image
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: rust
           file: rust/Dockerfile.test
