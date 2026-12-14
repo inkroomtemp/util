@@ -47,6 +47,21 @@ function upload_img(token,path){
     const service = new firefox.ServiceBuilder(`${process.cwd()}/geckodriver`);
     const options = new firefox.Options();
     options.addArguments('-headless');
+
+//   options.setPreference('browser.link.open_newwindow', 3);
+//   options.setPreference('browser.link.open_external', 3);
+
+  // B. 禁止 Web 通知弹窗 (避免 "允许/阻止" 通知的询问)
+  options.setPreference('dom.webnotifications.enabled', false);
+  
+  // C. 自动处理其他权限请求 (例如：地理位置、摄像头、麦克风)
+  // 1 = 允许, 2 = 阻止, 0 = 每次询问
+  options.setPreference('permissions.default.geo', 2);          // 阻止地理位置
+  options.setPreference('permissions.default.camera', 2);       // 阻止摄像头
+  options.setPreference('permissions.default.microphone', 2);   // 阻止麦克风
+  options.setPreference('permissions.default.notification', 2); // 阻止通知权限请求
+  options.setPreference("privacy.popups.policy", 1);
+
     driver = await new Builder().forBrowser('firefox')
     .setFirefoxOptions(options)
     // .setFirefoxService(service)

@@ -71,5 +71,6 @@ jobs:
           ls -all
           echo "========"
           pwd
-          sleep 300
+          sleep 30
+          git config --global --add safe.directory $(pwd)
           gh workflow run yn.yml
