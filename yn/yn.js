@@ -86,22 +86,39 @@ function upload_img(token,path){
     await driver.sleep(5000);
     
     vars["windowHandles"] = await driver.getAllWindowHandles();
-    const clickable = await driver.findElement(By.css(".upDate:nth-child(1) p"));// 点击第一项
-    await driver.actions()
-        .move({ origin: clickable })
-        .click()
-        .perform()
+    // const clickable = await driver.findElement(By.css(".upDate:nth-child(1) p"));// 点击第一项
+    // await driver.actions()
+    //     .move({ origin: clickable })
+    //     .click()
+    //     .perform()
 
 
-    vars["win6468"] = await waitForWindow(2000)
-    await driver.switchTo().window(vars["win6468"])
+    // vars["win6468"] = await waitForWindow(2000)
+    // await driver.switchTo().window(vars["win6468"])
 
 
-    await driver.sleep(3000);
-    console.log('href = ' + await driver.executeScript('return location.href'));
+    // await driver.sleep(3000);
+    // console.log('href = ' + await driver.executeScript('return location.href'));
 
-    var count = await driver.findElement(By.css("body"))
-    console.log(await count.getText())
+    // var count = await driver.findElement(By.css("body"))
+    // console.log(await count.getText())
+
+//     driver.executeScript('var s = await fetch("https://fufugal.com/gameLists?yema=0", {
+//     "credentials": "include",
+//     "headers": {
+//         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:147.0) Gecko/20100101 Firefox/147.0",
+//         "Accept": "application/json, text/plain, */*",
+//         "Accept-Language": "zh-CN,zh;q=0.9,zh-TW;q=0.8,zh-HK;q=0.7,en-US;q=0.6,en;q=0.5",
+//         "X-Auth-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo1Njg0OSwidXNlcl9uYW1lIjpudWxsLCJ1c2VyX3B3ZCI6ImQ2YTI5OTgxMWI2YmYzNTRiNDI2NjViN2M0MDY2MzdlIiwibmlja25hbWUiOiJpbW9vMTIzIiwidXNlcl9zdGF0dXMiOjEsInNvY2siOjIsImNyZWF0ZV90aW1lIjoiMjAyMS0wMS0xMSAyMTo1MjowMyIsIm1vZGlmeV90aW1lIjpudWxsLCJlbWFpbCI6ImVucGFzc1BpeGl2QHByb3Rvbm1haWwuY29tIiwidXNlcl9pbWciOm51bGwsInVzZXJfa2V5IjoiMmQ0MmM2YzNmMTg3N2VkOGQxODc4OWEwMDAxNGRjZjk4Y2JiNmZjMGY3MzFmZmE3OTMxZDYxM2RlMmI5NmM0ZSIsImtleV90aW1lIjoiMjAyMS0wMS0xMSAyMTo1MjowMyIsInZpcF9zdGFydCI6bnVsbCwidmlwX2VuZCI6bnVsbCwidmlwX3N0YXR1cyI6MCwidXNlcl9qZiI6Nzc1LCJ1c2VyX21vYiI6IjE4MzgxMzcxMTkxIiwidXNlcl9qZjIiOjEyMDAsImZyYW1lc19pbWciOiIvdHgvMi5wbmciLCJwYXNzX3BvcnQiOiIyMDI2LTEwLTEzIDIzOjU5OjU5IiwiY29uZmlnX2VtYWlsIjo0MCwiY29uZmlnX29wZW5fZW1haWwiOjAsInBldHMiOiIyMSwyNCwxMywxOCwyNyIsImx2IjozODkzLCJjb25maWciOm51bGwsImNvbmZpZ19mYXZvcml0ZXMiOjIwMCwiY29uZmlnX2JveCI6bnVsbCwiaWF0IjoxNzk3MjUwOTk5LCJleHAiOjE3OTk4NDI5OTl9.ifkwsuZy4K_lyn-2vWCCuP33g7e9FkXeu-DWTTpmAo0",
+//         "Sec-GPC": "1",
+//         "Sec-Fetch-Dest": "empty",
+//         "Sec-Fetch-Mode": "cors",
+//         "Sec-Fetch-Site": "same-origin"
+//     },
+//     "referrer": "https://fufugal.com/",
+//     "method": "GET",
+//     "mode": "cors"
+// }).then(res=>(res.json()).then(j=>j.obj[0].game_introduce));')
 
     await driver.get('https://fufugal.com');
     await driver.sleep(3000);
